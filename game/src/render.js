@@ -4,6 +4,7 @@
 // The frame is painted in one pass, back to front: void, nebulas, starfield, bodies (smallest radius
 // first), rocks, shock rings, particles, wardens, the ship, the scan beam, labels, hit flash.
 import { COLORS, SECTOR, VIEW } from './config.js';
+import { createDeepField } from './deepfield.js';
 
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
 const TAU = Math.PI * 2;
@@ -62,6 +63,7 @@ export function createRenderer(canvas) {
   }
 
   const camera = { x: SECTOR.width / 2, y: SECTOR.height / 2, shakeX: 0, shakeY: 0 };
+  const deepField = createDeepField();
 
   function fit() {
     canvas.width = VIEW.width;
@@ -675,6 +677,7 @@ export function createRenderer(canvas) {
     followCamera(focus, dt, drift);
     jitterCamera(world.shake);
     paintVoid();
+    deepField.paint(ctx, camera, time);
     paintNebulas(world.nebulas, time);
     paintStars(time);
     paintBodies(world, time);

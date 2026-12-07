@@ -14,7 +14,7 @@ import { createWorld } from './world.js';
 const BEST_KEY = 'vesper-expanse-best';
 const MAX_FRAME = 0.25;
 const MAX_STEPS = 5;
-const KEYS = ['Enter', ' ', 'p', 'r', 'm'];
+const KEYS = ['Enter', ' ', 'p', 'r', 'm', 'c'];
 const POINTER_BUTTONS = [0, 2];
 const AUDIO_EVENTS = {
   scanDone: 'scanDone',
@@ -111,6 +111,7 @@ function runGame() {
       else if (key === 'p' && screen === 'paused') setScreen('play');
       else if (key === 'r' && (fresh || screen === 'paused')) startRun();
       else if (key === 'm') hudVisible = !hudVisible;
+      else if (key === 'c' && screen === 'play') world.chartOpen = !world.chartOpen;
     }
     for (const button of POINTER_BUTTONS) {
       if (!input.takePress('pointer-' + button)) continue;

@@ -1,13 +1,16 @@
-// Hands the entry in: copy game/ and screenshots/ beside this file into /output (or MAKEFUN_OUTPUT_DIR),
-// then write dossier.json with the kit's own library, so the gate's rebuild matches byte for byte.
+// The hand-in program: stage game/ and screenshots/ beside this file into the output directory the
+// grader mounts (or MAKEFUN_OUTPUT_DIR when run by hand), then let the kit's own library write
+// dossier.json from what was copied. COPY-ONLY: nothing here invents a file, so the gate's rebuild
+// from the repository matches this dossier byte for byte.
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DossierError, type DossierCaps, buildDossier } from './vendor/makefun-game.ts';
 
-const here = fileURLToPath(new URL('.', import.meta.url));
-const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const root = fileURLToPath(new URL('.', import.meta.url));
+const target = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
+// The same caps the gate applies. A file over one is refused instead of trimmed.
 const caps: DossierCaps = {
   text_max_bytes: 163840,
   screenshots: { max: 4, max_bytes: 262144 },
@@ -16,18 +19,22 @@ const caps: DossierCaps = {
   game_path_max_bytes: 1000,
 };
 
-mkdirSync(out, { recursive: true });
-cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
-if (existsSync(join(here, 'screenshots'))) {
-  mkdirSync(join(out, 'screenshots'), { recursive: true });
-  cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
+function stage(name: string): void {
+  const source = join(root, name);
+  if (!existsSync(source)) return;
+  cpSync(source, join(target, name), { recursive: true });
 }
 
+mkdirSync(target, { recursive: true });
+stage('game');
+stage('screenshots');
+
 try {
-  writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
-  console.log('wrote ' + join(out, 'dossier.json'));
-} catch (err) {
-  if (!(err instanceof DossierError)) throw err;
-  console.error('dossier refused: ' + err.message);
+  const dossier = buildDossier(target, caps);
+  writeFileSync(join(target, 'dossier.json'), dossier);
+  console.log('wrote ' + join(target, 'dossier.json'));
+} catch (error) {
+  if (!(error instanceof DossierError)) throw error;
+  console.error('dossier refused: ' + error.message);
   process.exitCode = 1;
 }

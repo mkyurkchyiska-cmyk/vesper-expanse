@@ -2,6 +2,7 @@
 // the sector radar, the survey prompt, the discovery log and the three full-screen states.
 // Everything here reads the world and paints; nothing here changes it.
 import { COLORS, SHIP, SECTOR, VIEW } from './config.js';
+import { drawChart } from './chart.js';
 
 const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 const SANS = '"Segoe UI", system-ui, -apple-system, sans-serif';
@@ -325,6 +326,7 @@ export function drawHud(ctx, world) {
   drawPrompt(ctx, world);
   drawBeaconArrows(ctx, world);
   drawPulse(ctx, world);
+  if (world.chartOpen) drawChart(ctx, world);
 }
 
 function keyCap(ctx, x, y, label, text) {
